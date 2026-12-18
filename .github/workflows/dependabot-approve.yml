@@ -1,0 +1,47 @@
+# Approves Dependabot's minor and patch updates (PE-2047).
+#
+# The `main branch protection` ruleset requires one approving review, so every
+# Dependabot PR stood on BLOCKED until a person approved it. This workflow gives
+# that review for updates Dependabot itself labels semver-minor or semver-patch.
+# A major, and every pull request a person opens, still needs a person.
+#
+# It approves; it does not merge. The required checks still have to pass, and
+# merging main releases nothing here: production only moves through the release
+# bot's pull request.
+#
+# `dismiss_stale_reviews_on_push` is on in the ruleset, so a rebase by Dependabot
+# drops the review; `synchronize` gives it again.
+name: Dependabot approval
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  approve:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - id: meta
+        # v3.1.0
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Approve a minor or patch update
+        if: steps.meta.outputs.update-type == 'version-update:semver-minor' || steps.meta.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          UPDATE_TYPE: ${{ steps.meta.outputs.update-type }}
+        run: gh pr review --approve "$PR_URL" --body "Dependabot ${UPDATE_TYPE#version-update:} update, approved by the dependabot-approve workflow (PE-2047)."
+
+      - name: Leave a major for a person
+        if: steps.meta.outputs.update-type == 'version-update:semver-major'
+        run: echo "::notice::A major update ($DEPS) needs a person's review." 
+        env:
+          DEPS: ${{ steps.meta.outputs.dependency-names }}
