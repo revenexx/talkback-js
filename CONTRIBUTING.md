@@ -33,10 +33,9 @@ access. If you are contributing from a fork, push whatever branch name you like 
 fork is not covered, and the pull request is judged on its contents.
 
 `main` is protected: no direct push, no force push, no deletion, and linear history.
-Repository admins hold an `always` bypass, without which a single-maintainer repository
-could not merge anything at all — GitHub does not let you approve your own pull request,
-and the ruleset requires one approval. Treat using the bypass as a decision, not a
-convenience.
+A pull request needs its required checks green; no approving review is required (since
+2026-12-18, as in the other service repos). Repository admins keep an `always` bypass.
+Treat using it as a decision, not a convenience.
 
 ## Commits
 
