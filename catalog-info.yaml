@@ -24,7 +24,6 @@ spec:
   # show two owners. Note the org spells this team both ways; `platform` and
   # `platform-team` are separate Groups in the backstage org.yaml and both resolve.
   owner: group:default/product-engineering
-  system: revenue-cloud
   lifecycle: production
   # The facade API, provided by the service half (revenexx/talkback). This package IS
   # its client: mintToken, mintSubscriptionToken, publish, presence, presenceStats and
